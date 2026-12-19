@@ -15,6 +15,7 @@
   const LANG_KEY = "invite-lang";
   const textNodes = $$("[data-ar]").map((el) => ({ el, en: el.innerHTML, ar: el.dataset.ar }));
   const labelNodes = $$("[data-ar-label]").map((el) => ({ el, en: el.getAttribute("aria-label"), ar: el.dataset.arLabel }));
+  const placeholderNodes = $$("[data-ar-placeholder]").map((el) => ({ el, en: el.getAttribute("placeholder"), ar: el.dataset.arPlaceholder }));
   const TITLES = { en: document.title, ar: "ندى و أحمد · 07.01.2027" };
   let lang = "en";
   const t = (en, ar) => (lang === "ar" ? ar : en);
@@ -25,6 +26,9 @@
     root.dir = lang === "ar" ? "rtl" : "ltr";
     textNodes.forEach((n) => { n.el.innerHTML = n[lang]; });
     labelNodes.forEach((n) => { n.el.setAttribute("aria-label", n[lang]); });
+    placeholderNodes.forEach((n) => { n.el.setAttribute("placeholder", n[lang]); });
+    const rsvpErr = $("#rsvpError");
+    if (rsvpErr) { rsvpErr.hidden = true; rsvpErr.textContent = ""; }
     document.title = TITLES[lang];
     langBtn.dataset.lang = lang;
     langBtn.setAttribute("aria-label", lang === "ar" ? "Switch to English" : "التبديل إلى العربية");
@@ -41,6 +45,83 @@
     e.stopPropagation();
     setLang(lang === "ar" ? "en" : "ar", true);
   });
+
+  /* =========================================================
+     RSVP — name, attending yes/no, message → Supabase table "rsvps"
+     (connection details live in config.js)
+     ========================================================= */
+  (function rsvp() {
+    const form = $("#rsvpForm");
+    if (!form) return;
+    const thanks = $("#rsvpThanks");
+    const err = $("#rsvpError");
+    const submit = form.querySelector(".rsvp-submit");
+    const nameInput = form.elements.namedItem("guestName");
+    const RSVP_KEY = "invite-rsvp";
+    const cfg = window.RSVP_CONFIG || {};
+
+    const showError = (msg, focusEl) => {
+      err.textContent = msg;
+      err.hidden = !msg;
+      if (focusEl) focusEl.focus();
+    };
+    function showThanks(answer, focus) {
+      form.hidden = true;
+      thanks.hidden = false;
+      thanks.dataset.answer = answer;
+      if (focus) thanks.focus({ preventScroll: true });
+    }
+
+    // a guest who already replied on this phone sees their thank-you note
+    try { const prev = localStorage.getItem(RSVP_KEY); if (prev) showThanks(prev, false); } catch (_) {}
+
+    $("#rsvpAgain").addEventListener("click", () => {
+      thanks.hidden = true;
+      form.hidden = false;
+      nameInput.focus();
+    });
+    form.addEventListener("change", () => showError(""));
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showError("");
+      const name = nameInput.value.trim().replace(/\s+/g, " ");
+      const choice = form.querySelector('input[name="attending"]:checked');
+      const message = form.elements.namedItem("message").value.trim();
+      const answer = choice ? choice.value : "";
+
+      if (form.elements.namedItem("website").value) { showThanks(answer || "yes", true); return; } // bot
+      if (!name) return showError(t("Please write your name.", "من فضلك اكتب اسمك."), nameInput);
+      if (!choice) return showError(t("Please choose whether you'll attend.", "من فضلك اختر إن كنتم ستحضرون."), form.querySelector('input[name="attending"]'));
+
+      const url = (cfg.supabaseUrl || "").replace(/\/+$/, "");
+      const key = cfg.supabaseAnonKey || "";
+      if (!url || !key) {
+        console.warn("RSVP: add your Supabase URL and anon key to config.js");
+        return showError(t("RSVP isn't open yet. Please try again later.", "تأكيد الحضور غير متاح حالياً، حاول لاحقاً."));
+      }
+
+      submit.disabled = true;
+      form.classList.add("is-sending");
+      try {
+        const res = await fetch(url + "/rest/v1/rsvps", {
+          method: "POST",
+          headers: { apikey: key, "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify({ name, attending: answer === "yes", message: message || null, lang }),
+        });
+        if (!res.ok) throw new Error(res.status + " " + (await res.text()));
+        try { localStorage.setItem(RSVP_KEY, answer); } catch (_) {}
+        form.reset();
+        showThanks(answer, true);
+      } catch (x) {
+        console.error("RSVP failed:", x);
+        showError(t("Something went wrong. Please try again.", "حدث خطأ، من فضلك حاول مرة أخرى."));
+      } finally {
+        submit.disabled = false;
+        form.classList.remove("is-sending");
+      }
+    });
+  })();
 
   /* =========================================================
      MUSIC

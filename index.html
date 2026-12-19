@@ -195,6 +195,64 @@
         <div class="divider divider--orn reveal-up"><span></span><svg viewBox="0 0 120 120"><use href="#snowflake"/></svg><span></span></div>
       </section>
 
+      <!-- ============ RSVP ============ -->
+      <section class="section rsvp" id="rsvp">
+        <h2 class="script-title reveal-up" data-ar="تأكيد الحضور">RSVP</h2>
+        <p class="caps caps--wide reveal-up" data-ar="نرجو إعلامنا بحضوركم">Kindly let us know if you can join us</p>
+
+        <form class="rsvp-card reveal-up" id="rsvpForm" novalidate>
+          <label class="rsvp-field">
+            <span class="rsvp-label" data-ar="الاسم">Your name</span>
+            <input class="rsvp-input" name="guestName" type="text" maxlength="120" autocomplete="name" dir="auto"
+              placeholder="Full name" data-ar-placeholder="الاسم بالكامل" />
+          </label>
+
+          <fieldset class="rsvp-field">
+            <legend class="rsvp-label" data-ar="هل ستحضرون؟">Will you attend?</legend>
+            <div class="rsvp-choice">
+              <label class="rsvp-option">
+                <input type="radio" name="attending" value="yes" />
+                <span class="rsvp-option__box">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span data-ar="سأحضر بكل سرور">Joyfully accept</span>
+                </span>
+              </label>
+              <label class="rsvp-option">
+                <input type="radio" name="attending" value="no" />
+                <span class="rsvp-option__box">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  <span data-ar="أعتذر عن الحضور">Regretfully decline</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <label class="rsvp-field">
+            <span class="rsvp-label" data-ar="رسالة للعروسين">A message for the couple</span>
+            <textarea class="rsvp-input" name="message" rows="4" maxlength="1000" dir="auto"
+              placeholder="Optional" data-ar-placeholder="اختياري"></textarea>
+          </label>
+
+          <!-- left empty by people; bots fill it in -->
+          <input class="rsvp-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+          <p class="rsvp-error" id="rsvpError" role="alert" hidden></p>
+          <button class="btn rsvp-submit" type="submit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L21 4l-6.5 17-3.2-7.3L3 11.5z M11.3 13.7L21 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            <span class="rsvp-submit__idle" data-ar="إرسال الرد">Send RSVP</span>
+            <span class="rsvp-submit__busy" data-ar="جارٍ الإرسال…">Sending…</span>
+          </button>
+        </form>
+
+        <div class="rsvp-card rsvp-thanks" id="rsvpThanks" tabindex="-1" hidden>
+          <svg class="rsvp-thanks__flake" viewBox="0 0 120 120" aria-hidden="true"><use href="#snowflake"/></svg>
+          <p class="rsvp-thanks__title rsvp-yes" data-ar="ننتظركم بكل شوق!">We can't wait to see you!</p>
+          <p class="rsvp-thanks__title rsvp-no" data-ar="سنفتقد وجودكم">You'll be missed</p>
+          <p class="rsvp-thanks__text" data-ar="شكراً لكم، وصل ردكم إلى العروسين.">Thank you — your reply has reached the couple.</p>
+          <button class="rsvp-again" type="button" id="rsvpAgain" data-ar="إرسال رد آخر">Send another reply</button>
+        </div>
+      </section>
+
       <!-- ============ CLOSING ============ -->
       <section class="section closing" id="closing">
         <div class="monogram reveal-up" role="img" aria-label="N and A monogram">
@@ -305,6 +363,7 @@
     </symbol>
   </svg>
 
+  <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
