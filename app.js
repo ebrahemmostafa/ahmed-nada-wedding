@@ -47,7 +47,7 @@
   });
 
   /* =========================================================
-     RSVP — name, attending yes/no, message → Supabase table "rsvps"
+     RSVP — name, attending yes/no, message → Supabase table "nada_ahmed_rsvps"
      (connection details live in config.js)
      ========================================================= */
   (function rsvp() {
@@ -104,7 +104,7 @@
       submit.disabled = true;
       form.classList.add("is-sending");
       try {
-        const res = await fetch(url + "/rest/v1/rsvps", {
+        const res = await fetch(url + "/rest/v1/nada_ahmed_rsvps", {
           method: "POST",
           headers: { apikey: key, "Content-Type": "application/json", Prefer: "return=minimal" },
           body: JSON.stringify({ name, attending: answer === "yes", message: message || null, lang }),

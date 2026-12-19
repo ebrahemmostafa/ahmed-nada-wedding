@@ -26,6 +26,7 @@
     .panel[hidden], [hidden] { display: none !important; }
     .signin { max-width: 400px; text-align: start; }
     .signin .rsvp-field { margin-bottom: 18px; }
+    .passcode { text-align: center; font-size: 1.6rem; letter-spacing: .35em; }
     .note { font: italic 400 1.08rem/1.6 var(--serif); color: var(--steel); }
     .note code { font: 500 .9em/1 ui-monospace, Consolas, monospace; font-style: normal; color: var(--navy); }
 
@@ -84,18 +85,15 @@
       <p class="note">Add your Supabase project URL and anon key to <code>config.js</code>, then reload this page.</p>
     </div>
 
-    <!-- sign in -->
+    <!-- passcode -->
     <form class="panel signin" id="signin" hidden novalidate>
       <label class="rsvp-field">
-        <span class="rsvp-label">Email</span>
-        <input class="rsvp-input" type="email" name="email" autocomplete="username" required />
-      </label>
-      <label class="rsvp-field">
-        <span class="rsvp-label">Password</span>
-        <input class="rsvp-input" type="password" name="password" autocomplete="current-password" required />
+        <span class="rsvp-label">Passcode</span>
+        <input class="rsvp-input passcode" type="password" name="passcode" inputmode="numeric"
+          autocomplete="off" maxlength="40" required />
       </label>
       <p class="rsvp-error" id="signinError" role="alert" hidden></p>
-      <button class="btn rsvp-submit" type="submit"><span>Sign in</span></button>
+      <button class="btn rsvp-submit" type="submit"><span>Open replies</span></button>
     </form>
 
     <!-- responses -->
@@ -118,7 +116,7 @@
       <div class="actions">
         <button class="link-btn" type="button" id="refresh">Refresh</button>
         <button class="link-btn" type="button" id="csv">Download CSV</button>
-        <button class="link-btn" type="button" id="signout">Sign out</button>
+        <button class="link-btn" type="button" id="signout">Lock</button>
       </div>
 
       <p class="status" id="status" role="status"></p>
@@ -127,8 +125,6 @@
     </section>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"
-    integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
   <script src="config.js"></script>
   <script>
   (() => {
@@ -137,52 +133,102 @@
     const cfg = window.RSVP_CONFIG || {};
     const show = (el, on) => { el.hidden = !on; };
 
-    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.supabase) {
+    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
       show($("#setup"), true);
       return;
     }
-    const db = window.supabase.createClient(cfg.supabaseUrl.replace(/\/+$/, ""), cfg.supabaseAnonKey);
+    const RPC = cfg.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/rpc/nada_ahmed_rsvp_list";
+    const CODE_KEY = "rsvp-passcode";   // kept for this browser tab only
 
     let rows = [];
     let filter = "all";
     const status = $("#status");
     const setStatus = (msg, isError) => { status.textContent = msg || ""; status.classList.toggle("is-error", !!isError); };
+    const stamp = () => setStatus("Updated " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
 
-    /* ---------- sign in / out ---------- */
+    /* ---------- passcode ---------- */
+    // Supabase checks the passcode (it stores only a hash of it) and returns
+    // the replies only when it matches. This page never knows the code.
+    async function fetchReplies(passcode) {
+      const res = await fetch(RPC, {
+        method: "POST",
+        headers: { apikey: cfg.supabaseAnonKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ passcode }),
+      });
+      if (!res.ok) throw new Error(res.status + " " + (await res.text()));
+      return res.json();   // { ok: true, rows } or { ok: false, error: "wrong" | "locked" }
+    }
+    const ERRORS = {
+      wrong: "That passcode isn't right.",
+      locked: "Too many wrong tries. Please wait 15 minutes and try again.",
+    };
+    const saveCode = (code) => { try { sessionStorage.setItem(CODE_KEY, code); } catch (_) {} };
+    const savedCode = () => { try { return sessionStorage.getItem(CODE_KEY) || ""; } catch (_) { return ""; } };
+    const forgetCode = () => { try { sessionStorage.setItem(CODE_KEY, ""); } catch (_) {} };
+
     const signin = $("#signin");
     const signinError = $("#signinError");
+    const codeInput = signin.elements.passcode;
+
+    function lock(message) {
+      forgetCode();
+      rows = [];
+      $("#list").replaceChildren();
+      show($("#dash"), false);
+      show(signin, true);
+      signin.reset();
+      signinError.textContent = message || "";
+      signinError.hidden = !message;
+      codeInput.focus();
+    }
+    function showRows(list) {
+      rows = list || [];
+      show(signin, false);
+      show($("#dash"), true);
+      stamp();
+      render();
+    }
+
     signin.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const code = codeInput.value.trim();
+      if (!code) return;
       signinError.hidden = true;
       const btn = signin.querySelector("button");
       btn.disabled = true;
-      const { error } = await db.auth.signInWithPassword({
-        email: signin.elements.email.value.trim(),
-        password: signin.elements.password.value,
-      });
-      btn.disabled = false;
-      if (error) { signinError.textContent = error.message; signinError.hidden = false; }
+      try {
+        const out = await fetchReplies(code);
+        if (!out.ok) {
+          signinError.textContent = ERRORS[out.error] || ERRORS.wrong;
+          signinError.hidden = false;
+          codeInput.select();
+          return;
+        }
+        saveCode(code);
+        showRows(out.rows);
+      } catch (x) {
+        console.error(x);
+        signinError.textContent = "Couldn't reach the server. Please try again.";
+        signinError.hidden = false;
+      } finally {
+        btn.disabled = false;
+      }
     });
-    $("#signout").addEventListener("click", () => db.auth.signOut());
-
-    db.auth.onAuthStateChange((_event, session) => {
-      const inside = !!session;
-      show(signin, !inside);
-      show($("#dash"), inside);
-      if (inside) load(); else { rows = []; signin.reset(); }
-    });
+    $("#signout").addEventListener("click", () => lock());
 
     /* ---------- load + render ---------- */
     async function load() {
+      const code = savedCode();
+      if (!code) return lock();
       setStatus("Loading…");
-      const { data, error } = await db
-        .from("rsvps")
-        .select("id, created_at, name, attending, message, lang")
-        .order("created_at", { ascending: false });
-      if (error) { setStatus("Couldn't load replies: " + error.message, true); return; }
-      rows = data || [];
-      setStatus("Updated " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
-      render();
+      try {
+        const out = await fetchReplies(code);
+        if (!out.ok) return lock(ERRORS[out.error] || ERRORS.wrong);
+        showRows(out.rows);
+      } catch (x) {
+        console.error(x);
+        setStatus("Couldn't load replies. Please try again.", true);
+      }
     }
 
     const fmt = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -236,7 +282,7 @@
 
       const empty = $("#empty");
       if (!rows.length) {
-        empty.textContent = "No replies yet. If guests have already replied, check that the email you signed in with is the one listed in supabase/rsvps.sql.";
+        empty.textContent = "No replies yet.";
       } else if (!shown.length) {
         empty.textContent = "No replies match.";
       }
@@ -251,6 +297,7 @@
     $("#search").addEventListener("input", render);
     $("#refresh").addEventListener("click", load);
     function $$(s) { return Array.from(document.querySelectorAll(s)); }
+    load();
 
     /* ---------- CSV ---------- */
     $("#csv").addEventListener("click", () => {
