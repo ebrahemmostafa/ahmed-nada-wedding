@@ -1,7 +1,7 @@
 /* Supabase connection for the RSVP form (index.html) and responses page (rsvp.html).
    Both values are in Supabase: Project Settings → API.
-   Use the "anon public" key — never the service_role key. */
+   Use the publishable (or legacy "anon public") key — never a secret / service_role key. */
 window.RSVP_CONFIG = {
   supabaseUrl: "https://syfcizhotkbycsknqgvl.supabase.co",
-  supabaseAnonKey: ""   // the long "anon public" key
+  supabaseAnonKey: "sb_publishable__wY10y7sLwrOabF0EnCi3g_CSVhRVC6"
 };
