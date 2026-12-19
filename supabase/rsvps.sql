@@ -62,8 +62,11 @@ revoke all on function nada_ahmed_private.set_passcode(text) from public, anon, 
 
 -- ---------- rsvp.html calls this with the passcode ----------
 -- returns {"ok":true,"rows":[...]}, or {"ok":false,"error":"wrong"|"locked"}.
--- 5 wrong tries from one connection (or 50 overall) locks it for 15 minutes.
-create function public.nada_ahmed_rsvp_list(passcode text)
+-- Limits: 5 wrong tries per connection in 15 minutes, and 20 wrong tries in
+-- total per hour (the overall cap is what really bounds guessing, since the
+-- connection address comes from request headers). Checks run one at a time,
+-- so parallel requests can't slip past the count.
+create or replace function public.nada_ahmed_rsvp_list(passcode text)
 returns json
 language plpgsql
 security definer
@@ -78,12 +81,15 @@ declare
     'unknown');
   v_ok     boolean;
 begin
+  -- one passcode check at a time (released when the call ends)
+  perform pg_advisory_xact_lock(hashtext('nada_ahmed_rsvp_list'));
+
   delete from nada_ahmed_private.attempts where at < now() - interval '1 day';
 
   if (select count(*) from nada_ahmed_private.attempts a
         where not a.ok and a.at > now() - interval '15 minutes' and a.client = v_client) >= 5
      or (select count(*) from nada_ahmed_private.attempts a
-        where not a.ok and a.at > now() - interval '15 minutes') >= 50 then
+        where not a.ok and a.at > now() - interval '1 hour') >= 20 then
     return json_build_object('ok', false, 'error', 'locked');
   end if;
 
