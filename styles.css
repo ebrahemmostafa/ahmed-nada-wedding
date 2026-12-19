@@ -891,33 +891,6 @@ body.revealed .after { display: block; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .3s !important; }
 }
 
-/* ---------- photo strip: one row, endless auto-scroll ---------- */
-.gallery { position: relative; padding: 64px 0 24px; text-align: center; overflow: hidden; }
-.gallery .script-title { margin-bottom: 26px; }
-.marquee {
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
-          mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
-}
-.marquee { touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; }
-.marquee.dragging { cursor: grabbing; }
-.marquee__track { display: flex; width: max-content; will-change: transform; transform: translate3d(0,0,0); }
-.marquee__set img { -webkit-user-drag: none; pointer-events: none; }
-.marquee__set { display: flex; gap: 14px; padding-right: 14px; }
-.marquee__set img {
-  height: clamp(260px, 62vw, 380px);
-  aspect-ratio: 2 / 3;
-  width: auto;
-  object-fit: cover;
-  border-radius: 999px 999px 14px 14px;   /* palace-window arch */
-  border: 1px solid rgba(255,255,255,.9);
-  outline: 1px solid rgba(143,166,196,.55);
-  outline-offset: 4px;
-  box-shadow: 0 14px 34px -14px rgba(44,68,105,.45);
-  background: #e9f0f8;
-}
-
-
 /* day + time under the big countdown date */
 .cd-day { font-size: 1.14rem; font-weight: 700; letter-spacing: .24em; color: var(--navy); margin-top: 6px; }
 
