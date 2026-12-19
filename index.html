@@ -7,11 +7,11 @@
   <meta name="description" content="You are invited to the wedding of Nada & Ahmed — Thursday, 7 January 2027 · The Palace, Giza." />
   <meta name="theme-color" content="#cfdcea" />
   <meta property="og:title" content="Nada & Ahmed — The Wedding" />
-  <meta property="og:description" content="Thursday · 7 January 2027 · The Palace, Giza" />
+  <meta property="og:description" content="Thursday · 7 January 2027 · The Palace, Giza · الخميس 7 يناير 2027 · ذا بالاس، الجيزة" />
   <meta property="og:image" content="assets/img/door-bow.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,600;1,700&family=Pinyon+Script&family=Great+Vibes&family=Amiri:ital@0;1&family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,600;1,700&family=Pinyon+Script&family=Great+Vibes&family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="assets/img/door-bow.jpg" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -20,18 +20,24 @@
   <!-- ============ SNOW ============ -->
   <canvas id="snow" aria-hidden="true"></canvas>
 
+  <!-- ============ LANGUAGE SWITCH ============ -->
+  <button id="langBtn" class="lang-btn" type="button" aria-label="التبديل إلى العربية">
+    <span class="lang-btn__opt" data-l="en" lang="en">EN</span>
+    <span class="lang-btn__opt" data-l="ar" lang="ar">عربي</span>
+  </button>
+
   <!-- ============ GATE (intro video: door + bow) ============ -->
-  <div id="gate" class="gate" role="dialog" aria-label="Open the invitation">
+  <div id="gate" class="gate" role="dialog" aria-label="Open the invitation" data-ar-label="افتح الدعوة">
     <div class="gate__backdrop" aria-hidden="true"></div>
     <video id="introVideo" class="gate__video" playsinline webkit-playsinline muted preload="auto" poster="assets/img/door-bow.jpg">
       <source src="assets/video/intro.mp4" type="video/mp4" />
     </video>
-    <button id="openBtn" class="gate__open" aria-label="Untie the bow to open the invitation">
+    <button id="openBtn" class="gate__open" aria-label="Untie the bow to open the invitation" data-ar-label="فك الفيونكة لفتح الدعوة">
       <span class="gate__ring" aria-hidden="true"></span>
     </button>
     <p class="gate__hint" aria-hidden="true">
-      <span class="eyebrow">You are invited</span>
-      <span class="gate__tap">Tap the bow to open</span>
+      <span class="eyebrow" data-ar="أنتم مدعوون">You are invited</span>
+      <span class="gate__tap" data-ar="اضغط على الفيونكة لفتح الدعوة">Tap the bow to open</span>
     </p>
   </div>
 
@@ -41,13 +47,13 @@
     <div class="hero__veil"></div>
     <div class="hero__sparkles" aria-hidden="true"></div>
     <div class="hero__content">
-      <p class="eyebrow">The wedding of</p>
-      <h1 class="names names--hero shimmer"><span>Nada</span><span class="amp">&amp;</span><span>Ahmed</span></h1>
+      <p class="eyebrow" data-ar="حفل زفاف">The wedding of</p>
+      <h1 class="names names--hero shimmer" data-ar='<span>ندى</span><span class="amp">و</span><span>أحمد</span>'><span>Nada</span><span class="amp">&amp;</span><span>Ahmed</span></h1>
       <div class="divider"><span></span><svg viewBox="0 0 120 120"><use href="#snowflake"/></svg><span></span></div>
-      <p class="hero__date">A Winter Fairytale</p>
-      <p class="hero__place">The Palace · Giza</p>
+      <p class="hero__date" data-ar="حكاية شتوية ساحرة">A Winter Fairytale</p>
+      <p class="hero__place" data-ar="ذا بالاس · الجيزة">The Palace · Giza</p>
     </div>
-    <a class="scroll-cue" href="#reveal" aria-label="Scroll down">
+    <a class="scroll-cue" href="#reveal" aria-label="Scroll down" data-ar-label="مرر للأسفل">
       <span></span>
     </a>
   </header>
@@ -58,16 +64,16 @@
       <div class="reveal__icon reveal-up" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5V4a1.5 1.5 0 0 1 3 0v6m0-4.5a1.5 1.5 0 0 1 3 0V13a7 7 0 0 1-7 7h-.6a6 6 0 0 1-4.8-2.4L3.4 14.3a1.6 1.6 0 0 1 2.3-2.2L9 14V8a1.5 1.5 0 0 1 3 0" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
-      <p class="reveal__note reveal-up">Scratch all three circles to continue</p>
-      <h2 class="script-title reveal-up">Reveal</h2>
-      <p class="caps caps--wide reveal-up">Scratch to discover the date</p>
+      <p class="reveal__note reveal-up" data-ar="امسح الدوائر الثلاث للمتابعة">Scratch all three circles to continue</p>
+      <h2 class="script-title reveal-up" data-ar="اكتشف">Reveal</h2>
+      <p class="caps caps--wide reveal-up" data-ar="امسح لتكتشف موعد الزفاف">Scratch to discover the date</p>
 
       <div class="scratch-row reveal-up">
-        <div class="scratch" data-i="0"><div class="scratch__value"><b>07</b><small>Day</small></div><canvas></canvas></div>
-        <div class="scratch" data-i="1"><div class="scratch__value"><b>Jan</b><small>Month</small></div><canvas></canvas></div>
-        <div class="scratch" data-i="2"><div class="scratch__value"><b>2027</b><small>Year</small></div><canvas></canvas></div>
+        <div class="scratch" data-i="0"><div class="scratch__value"><b>07</b><small data-ar="اليوم">Day</small></div><canvas></canvas></div>
+        <div class="scratch" data-i="1"><div class="scratch__value"><b data-ar="يناير">Jan</b><small data-ar="الشهر">Month</small></div><canvas></canvas></div>
+        <div class="scratch" data-i="2"><div class="scratch__value"><b>2027</b><small data-ar="السنة">Year</small></div><canvas></canvas></div>
       </div>
-      <p class="reveal__done" id="revealDone">Thursday · 6:00 PM</p>
+      <p class="reveal__done" id="revealDone" data-ar="الخميس · 6:00 مساءً">Thursday · 6:00 PM</p>
     </section>
 
     <!-- everything below unlocks after the scratch -->
@@ -79,61 +85,61 @@
           <img class="invite-card__bg" src="assets/img/ice-card.jpg" alt="" />
           <div class="invite-card__text">
             <svg class="ic-flake" viewBox="0 0 120 120" aria-hidden="true"><use href="#snowflake"/></svg>
-            <p class="ic-caps">Together<br/>with their families</p>
+            <p class="ic-caps" data-ar="برفقة<br/>عائلتيهما">Together<br/>with their families</p>
             <div class="ic-rule"><span></span><i></i><span></span></div>
-            <h2 class="ic-name">Nada</h2>
-            <div class="ic-rule ic-rule--and"><span></span><em>and</em><span></span></div>
-            <h2 class="ic-name">Ahmed</h2>
-            <p class="ic-caps">Invite you to celebrate<br/>the joy of their wedding</p>
+            <h2 class="ic-name" data-ar="ندى">Nada</h2>
+            <div class="ic-rule ic-rule--and"><span></span><em data-ar="و">and</em><span></span></div>
+            <h2 class="ic-name" data-ar="أحمد">Ahmed</h2>
+            <p class="ic-caps" data-ar="يتشرفان بدعوتكم<br/>لمشاركتهما فرحة زفافهما">Invite you to celebrate<br/>the joy of their wedding</p>
             <div class="ic-rule"><span></span><svg viewBox="0 0 120 120"><use href="#snowflake"/></svg><span></span></div>
-            <p class="ic-caps ic-caps--sm">Thursday</p>
-            <div class="ic-date"><span>7</span><i></i><span>January</span><i></i><span>2027</span></div>
-            <p class="ic-caps ic-caps--sm ic-strong">At 6:00 PM</p>
+            <p class="ic-caps ic-caps--sm" data-ar="الخميس">Thursday</p>
+            <div class="ic-date"><span>7</span><i></i><span data-ar="يناير">January</span><i></i><span>2027</span></div>
+            <p class="ic-caps ic-caps--sm ic-strong" data-ar="الساعة 6:00 مساءً">At 6:00 PM</p>
             <div class="ic-rule"><span></span><i></i><span></span></div>
-            <p class="ic-venue">The Palace</p>
-            <p class="ic-caps ic-caps--sm ic-strong">Giza, Egypt</p>
+            <p class="ic-venue" data-ar="ذا بالاس">The Palace</p>
+            <p class="ic-caps ic-caps--sm ic-strong" data-ar="الجيزة، مصر">Giza, Egypt</p>
           </div>
         </div>
       </section>
 
       <!-- ============ COUNTDOWN ============ -->
       <section class="section countdown" id="countdown">
-        <h2 class="script-title reveal-up">Countdown</h2>
-        <p class="caps caps--wide reveal-up">The celebration begins in</p>
+        <h2 class="script-title reveal-up" data-ar="العد التنازلي">Countdown</h2>
+        <p class="caps caps--wide reveal-up" data-ar="يبدأ الاحتفال بعد">The celebration begins in</p>
         <div class="cd-grid reveal-up">
-          <div class="cd-box"><b id="cdD">00</b><small>Days</small></div>
-          <div class="cd-box"><b id="cdH">00</b><small>Hours</small></div>
-          <div class="cd-box"><b id="cdM">00</b><small>Minutes</small></div>
-          <div class="cd-box"><b id="cdS">00</b><small>Seconds</small></div>
+          <div class="cd-box"><b id="cdD">00</b><small data-ar="أيام">Days</small></div>
+          <div class="cd-box"><b id="cdH">00</b><small data-ar="ساعات">Hours</small></div>
+          <div class="cd-box"><b id="cdM">00</b><small data-ar="دقائق">Minutes</small></div>
+          <div class="cd-box"><b id="cdS">00</b><small data-ar="ثوانٍ">Seconds</small></div>
         </div>
         <p class="big-date reveal-up">07 <i>·</i> 01 <i>·</i> 2027</p>
-        <p class="caps cd-day reveal-up">Thursday · 6:00 PM</p>
+        <p class="caps cd-day reveal-up" data-ar="الخميس · 6:00 مساءً">Thursday · 6:00 PM</p>
       </section>
 
       <!-- ============ TIMELINE ============ -->
       <section class="section timeline" id="timeline">
-        <h2 class="script-title reveal-up">The Evening</h2>
-        <p class="caps caps--wide reveal-up">Order of the night</p>
+        <h2 class="script-title reveal-up" data-ar="الأمسية">The Evening</h2>
+        <p class="caps caps--wide reveal-up" data-ar="برنامج الحفل">Order of the night</p>
         <ol class="tl">
           <li class="tl__item reveal-up">
             <div class="tl__icon"><svg viewBox="0 0 48 48"><path d="M12 42V18a12 12 0 0 1 24 0v24M8 42h32M24 6v4M20 26h.01" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M18 42V22a6 6 0 0 1 12 0v20" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".6"/></svg></div>
-            <div class="tl__body"><p class="tl__time">6:00 PM</p><p class="tl__title">Guests Arrival</p><p class="tl__desc">Welcome to the winter palace</p></div>
+            <div class="tl__body"><p class="tl__time" data-ar="6:00 مساءً">6:00 PM</p><p class="tl__title" data-ar="استقبال الضيوف">Guests Arrival</p><p class="tl__desc" data-ar="أهلاً بكم في القصر الشتوي">Welcome to the winter palace</p></div>
           </li>
           <li class="tl__item reveal-up">
             <div class="tl__icon"><svg viewBox="0 0 48 48"><circle cx="18" cy="28" r="10" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="30" cy="28" r="10" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M27 10l3 4 3-4-3-3z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></div>
-            <div class="tl__body"><p class="tl__time">6:30 PM</p><p class="tl__title">The Celebration Begins</p><p class="tl__desc">Let the enchanted evening start</p></div>
+            <div class="tl__body"><p class="tl__time" data-ar="6:30 مساءً">6:30 PM</p><p class="tl__title" data-ar="بداية الاحتفال">The Celebration Begins</p><p class="tl__desc" data-ar="لتبدأ أمسيتنا الساحرة">Let the enchanted evening start</p></div>
           </li>
           <li class="tl__item reveal-up">
             <div class="tl__icon"><svg viewBox="0 0 48 48"><path d="M30 8a16 16 0 1 0 10 26A14 14 0 0 1 30 8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M36 12l1 2.5 2.5 1-2.5 1L36 19l-1-2.5-2.5-1 2.5-1z" fill="currentColor" opacity=".7"/></svg></div>
-            <div class="tl__body"><p class="tl__time">12:00 AM</p><p class="tl__title">End of the Night</p><p class="tl__desc">Until the final dance</p></div>
+            <div class="tl__body"><p class="tl__time" data-ar="12:00 منتصف الليل">12:00 AM</p><p class="tl__title" data-ar="ختام الليلة">End of the Night</p><p class="tl__desc" data-ar="حتى الرقصة الأخيرة">Until the final dance</p></div>
           </li>
         </ol>
       </section>
 
       <!-- ============ LOCATION ============ -->
       <section class="section location" id="location">
-        <h2 class="script-title reveal-up">The Venue</h2>
-        <p class="caps caps--wide reveal-up">Where the magic happens</p>
+        <h2 class="script-title reveal-up" data-ar="مكان الحفل">The Venue</h2>
+        <p class="caps caps--wide reveal-up" data-ar="حيث تكتمل الحكاية">Where the magic happens</p>
         <div class="map-card reveal-up">
           <div class="map-frame">
             <iframe title="The Palace - Alomari on Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
@@ -143,11 +149,11 @@
               <svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" fill="#2e4566"/><circle cx="12" cy="10" r="2.6" fill="#eaf1f8"/></svg>
             </div>
           </div>
-          <p class="venue-name">The Palace</p>
-          <p class="caps">Giza · Egypt</p>
+          <p class="venue-name" data-ar="ذا بالاس">The Palace</p>
+          <p class="caps" data-ar="الجيزة · مصر">Giza · Egypt</p>
           <a class="btn" href="https://maps.app.goo.gl/YThHwA9LSmuuMgsy8" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-            Open in Google Maps
+            <span data-ar="افتح في خرائط جوجل">Open in Google Maps</span>
           </a>
         </div>
       </section>
@@ -184,7 +190,7 @@
             <line x1="12.5" y1="12.5" x2="51.5" y2="51.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
           </svg>
         </div>
-        <p class="nokids__text reveal-up">We kindly request that this remains an <span class="nowrap">adult-only</span> celebration</p>
+        <p class="nokids__text reveal-up" data-ar="نرجو التكرّم بأن يقتصر الحفل على الكبار فقط">We kindly request that this remains an <span class="nowrap">adult-only</span> celebration</p>
         <p class="nokids__ar reveal-up" lang="ar" dir="rtl">نتمنى للأطفال نوماً هنيئاً</p>
         <div class="divider divider--orn reveal-up"><span></span><svg viewBox="0 0 120 120"><use href="#snowflake"/></svg><span></span></div>
       </section>
@@ -201,10 +207,10 @@
             <path class="mm__swash mm__swash--thick" d="M104 228 C146 219 196 192 240 186"/>
           </svg>
         </div>
-        <p class="italic reveal-up">Your presence is the most precious gift.<br/>We can't wait to celebrate with you.</p>
-        <p class="names names--sm shimmer reveal-up">Nada &amp; Ahmed</p>
+        <p class="italic reveal-up" data-ar="حضوركم هو أغلى هدية<br/>ننتظركم بكل شوق لنحتفل معاً">Your presence is the most precious gift.<br/>We can't wait to celebrate with you.</p>
+        <p class="names names--sm shimmer reveal-up" data-ar="ندى و أحمد">Nada &amp; Ahmed</p>
         <p class="caps closing__date reveal-up">07 · 01 · 2027</p>
-        <p class="credit">Made with <span class="credit__heart" aria-label="love">&#9829;</span> by <a href="https://www.instagram.com/ajwaa.eg_26/" target="_blank" rel="noopener">Ajwaa</a></p>
+        <p class="credit"><span data-ar="صُنعت بكل">Made with</span> <span class="credit__heart" aria-label="love" data-ar-label="حب">&#9829;</span> <span data-ar="بواسطة">by</span> <a href="https://www.instagram.com/ajwaa.eg_26/" target="_blank" rel="noopener">Ajwaa</a></p>
       </section>
     </div>
   </main>

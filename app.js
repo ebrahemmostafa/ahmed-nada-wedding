@@ -6,11 +6,50 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* =========================================================
+     LANGUAGE — English / Arabic
+     English text is the page's own; each translated element carries its
+     Arabic in data-ar (and data-ar-label for its aria-label).
+     ========================================================= */
+  const root = document.documentElement;
+  const langBtn = $("#langBtn");
+  const LANG_KEY = "invite-lang";
+  const textNodes = $$("[data-ar]").map((el) => ({ el, en: el.innerHTML, ar: el.dataset.ar }));
+  const labelNodes = $$("[data-ar-label]").map((el) => ({ el, en: el.getAttribute("aria-label"), ar: el.dataset.arLabel }));
+  const TITLES = { en: document.title, ar: "ندى و أحمد · 07.01.2027" };
+  let lang = "en";
+  const t = (en, ar) => (lang === "ar" ? ar : en);
+
+  function setLang(next, save) {
+    lang = next === "ar" ? "ar" : "en";
+    root.lang = lang;
+    root.dir = lang === "ar" ? "rtl" : "ltr";
+    textNodes.forEach((n) => { n.el.innerHTML = n[lang]; });
+    labelNodes.forEach((n) => { n.el.setAttribute("aria-label", n[lang]); });
+    document.title = TITLES[lang];
+    langBtn.dataset.lang = lang;
+    langBtn.setAttribute("aria-label", lang === "ar" ? "Switch to English" : "التبديل إلى العربية");
+    if (musicBtn) musicBtn.setAttribute("aria-label", musicLabel(musicBtn.classList.contains("muted")));
+    if (save) { try { localStorage.setItem(LANG_KEY, lang); } catch (_) {} }
+  }
+  function initialLang() {
+    const q = new URLSearchParams(location.search).get("lang");
+    if (q === "ar" || q === "en") return q;
+    try { const s = localStorage.getItem(LANG_KEY); if (s) return s; } catch (_) {}
+    return (navigator.language || "").toLowerCase().startsWith("ar") ? "ar" : "en";
+  }
+  langBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setLang(lang === "ar" ? "en" : "ar", true);
+  });
+
+  /* =========================================================
      MUSIC
      ========================================================= */
   const music = $("#music");
   const musicBtn = $("#musicBtn");
   let wantMusic = true;
+  const musicLabel = (muted) => (muted ? t("Play music", "تشغيل الموسيقى") : t("Pause music", "إيقاف الموسيقى"));
+  setLang(initialLang(), false);
 
   function startMusic() {
     music.volume = 0;
@@ -27,7 +66,7 @@
   function setMuted(m) {
     wantMusic = !m;
     musicBtn.classList.toggle("muted", m);
-    musicBtn.setAttribute("aria-label", m ? "Play music" : "Pause music");
+    musicBtn.setAttribute("aria-label", musicLabel(m));
     if (m) music.pause();
     else { const p = music.play(); if (p && p.catch) p.catch(() => {}); }
   }
